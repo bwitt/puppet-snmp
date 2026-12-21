@@ -6,7 +6,7 @@ snmp::manage_packages: false
 snmp::manage_snmptrapd: false
 snmp::service_config: /private/etc/snmp/snmpd.conf
 snmp::service_config_dir_group: wheel
-snmp::service_config_perms: '0755'
+snmp::service_config_perms: '0600'
 snmp::service_name: org.net-snmp.snmpd
 snmp::snmpd_options: d
 snmp::snmptrapd_options: ~

@@ -851,7 +851,7 @@ describe 'snmp' do
         it {
           is_expected.to contain_file('snmpd.conf').with(
             ensure: 'present',
-            mode: '0755',
+            mode: '0600',
             owner: 'root',
             group: 'wheel',
             path: '/usr/local/etc/snmp/snmpd.conf',
@@ -871,7 +871,7 @@ describe 'snmp' do
         it {
           is_expected.to contain_file('snmptrapd.conf').with(
             ensure: 'present',
-            mode: '0755',
+            mode: '0600',
             owner: 'root',
             group: 'wheel',
             path: '/usr/local/etc/snmp/snmptrapd.conf',
@@ -894,7 +894,7 @@ describe 'snmp' do
         it {
           is_expected.to contain_file('snmpd.conf').with(
             ensure: 'present',
-            mode: '0755',
+            mode: '0600',
             owner: 'root',
             group: 'wheel',
             path: '/private/etc/snmp/snmpd.conf',
@@ -914,7 +914,7 @@ describe 'snmp' do
         it {
           is_expected.not_to contain_file('snmptrapd.conf').with(
             ensure: 'present',
-            mode: '0755',
+            mode: '0600',
             owner: 'root',
             group: 'wheel',
             path: '/private/etc/snmp/snmptrapd.conf',

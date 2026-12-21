@@ -4,7 +4,7 @@ snmp::client::package_name: 'net-snmp'
 snmp::package_name: 'net-snmp'
 snmp::service_config: '/usr/local/etc/snmp/snmpd.conf'
 snmp::service_config_dir_group: 'wheel'
-snmp::service_config_perms: '0755'
+snmp::service_config_perms: '0600'
 snmp::service_name: 'snmpd'
 snmp::snmpd_options: 'd'
 snmp::snmptrapd_options: ~
