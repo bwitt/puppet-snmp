@@ -70,17 +70,11 @@ include snmp
 
  * The classes `snmp::server` and `snmp::trapd` have been merged into class `snmp`.  All of their class parameters available in the `snmp` class.
 
-##### Current module 4.x series
+##### Module 4.x series
 
  * The parameter `install_client` is renamed to `manage_client`.
 
  * Support for Puppet < 4 is removed.
-
-##### Future module 5.x series
-
- * The parameters `ro_community`, `rw_community`, `ro_network`, and `rw_network` will be removed.
-
- * The snmptrapd parameter name will become `authcommunity`.
 
 ## Usage
 
@@ -284,6 +278,17 @@ view    everyThing  included   .
 access  myGroupName ""      any   noauth  exact  everyThing  none   none
 ```
 This also says that any host on network 10.0.0.0/8 can read any SNMP value via SNMP versions 1 and 2c as long as they provide the password 'myPassword'.  But it also gives you the ability to change *any* of those variables.
+
+Traditional access control is enabled by default with the `public` community.
+To use only VACM, pass empty arrays to the community parameters:
+```puppet
+class { 'snmp':
+  ro_community  => [],
+  ro_community6 => [],
+  com2sec       => ['mySecName   10.0.0.0/8 myPassword'],
+  # groups, views and accesses as above
+}
+```
 
 Reference: [Manpage of snmpd.conf - Access Control](http://www.net-snmp.org/docs/man/snmpd.conf.html#lbAJ)
 
