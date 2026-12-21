@@ -359,16 +359,8 @@ class snmp (
     $trap_service_ensure_real = $trap_service_ensure
     $trap_service_enable_real = $trap_service_enable
     $var_net_snmp_ensure = 'directory'
-
-    # Make sure that if $trap_service_ensure == 'running' that
-    # $service_ensure_real == 'running' on Debian.
-    if ($facts['os']['family'] == 'Debian') and ($trap_service_ensure_real == 'running') {
-      $service_ensure_real = $trap_service_ensure_real
-      $service_enable_real = $trap_service_enable_real
-    } else {
-      $service_ensure_real = $service_ensure
-      $service_enable_real = $service_enable
-    }
+    $service_ensure_real = $service_ensure
+    $service_enable_real = $service_enable
   } else {
     $package_ensure = 'absent'
     $file_ensure = 'absent'
@@ -569,9 +561,5 @@ class snmp (
     hasrestart => $service_hasrestart,
     require    => File['var-net-snmp'],
     subscribe  => File['snmpd.conf'],
-  }
-
-  if ($facts['os']['family'] == 'Debian') and ($manage_snmptrapd) {
-    File['snmptrapd.conf'] ~> Service['snmpd']
   }
 }

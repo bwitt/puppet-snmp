@@ -585,7 +585,11 @@ describe 'snmp' do
             owner: 'root',
             group: 'root',
             path: '/etc/snmp/snmptrapd.conf',
-          ).that_requires('Package[snmpd]').that_notifies('Service[snmpd]')
+          ).that_requires('Package[snmpd]').that_notifies('Service[snmptrapd]')
+        }
+
+        it {
+          is_expected.not_to contain_file('snmptrapd.conf').that_notifies('Service[snmpd]')
         }
 
         it {
@@ -663,7 +667,7 @@ describe 'snmp' do
             }
           end
 
-          it { is_expected.to contain_service('snmpd').with_ensure('running') }
+          it { is_expected.to contain_service('snmpd').with(ensure: 'stopped', enable: true) }
           it { is_expected.to contain_service('snmptrapd').with_ensure('running') }
 
           it 'contains File[snmpd.sysconfig] with content "SNMPDRUN=no"' do
