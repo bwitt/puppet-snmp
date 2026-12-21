@@ -38,6 +38,19 @@ describe 'snmp' do
         end
       end
 
+      describe 'snmpv2_enable => false' do
+        let(:params) { { snmpv2_enable: false, rw_community: 'private', rw_community6: 'private6' } }
+
+        it 'contains File[snmpd.conf] without community based access control' do
+          is_expected.to contain_file('snmpd.conf')
+            .without_content(%r{^(ro|rw)community6? })
+            .without_content(%r{^com2sec6? })
+            .without_content(%r{^group })
+            .without_content(%r{^access })
+            .with_content(%r{^view    systemview    included   .1.3.6.1.2.1.1$})
+        end
+      end
+
       unless NO_SNMPTRAPD.include?(facts[:os]['family'])
         # TODO: add more contents for File[snmptrapd.conf]
         it 'contains File[snmptrapd.conf] with correct contents' do

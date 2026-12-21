@@ -705,7 +705,9 @@ Default value: `5`
 
 Data type: `Boolean`
 
-Disable com2sec, group, and access in snmpd.conf
+Set to false to disable the traditional access control (rocommunity,
+rwcommunity, rocommunity6 and rwcommunity6), com2sec, com2sec6, group and
+access lines in snmpd.conf.
 
 Default value: `true`
 

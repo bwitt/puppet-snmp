@@ -36,6 +36,7 @@ agentaddress <%= @agentaddress.join(',') %>
 
 # ------------------------------------------------------------------------------
 # Traditional Access Control
+<% if @snmpv2_enable -%>
 <%- [*@ro_community].compact.each do |c| -%>
   <%- [*@ro_network].compact.each do |n| -%>
 rocommunity <%= c %> <%= n %>
@@ -56,6 +57,7 @@ rwcommunity <%= c %> <%= n %>
 rocommunity6 <%= c %> <%= n %>
   <%- end -%>
 <%- end -%>
+<% end -%>
 
 # ------------------------------------------------------------------------------
 # VACM Configuration
