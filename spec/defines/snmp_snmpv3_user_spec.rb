@@ -425,6 +425,18 @@ describe 'snmp::snmpv3_user' do
         end
       end
 
+      describe 'with snmp ensure => absent' do
+        let(:title) { 'myuser' }
+        let(:params) { { authpass: 'myauthpass' } }
+        let(:pre_condition) { "class { 'snmp': ensure => 'absent' }" }
+
+        it {
+          is_expected.to compile
+          is_expected.not_to contain_exec('stop-snmpd')
+          is_expected.not_to contain_file_line('create-snmpv3-user-myuser')
+        }
+      end
+
       describe 'with Sensitive passwords' do
         let(:title) { 'sensuser' }
 

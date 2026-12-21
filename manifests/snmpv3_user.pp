@@ -81,7 +81,7 @@ define snmp::snmpv3_user (
     $create = true
   }
 
-  if $create {
+  if $create and $snmp::ensure == 'present' {
     unless defined(Exec["stop-${service_name}"]) {
       $command = $facts['service_provider'] ? {
         'systemd' => "systemctl stop ${service_name}; sleep 5",

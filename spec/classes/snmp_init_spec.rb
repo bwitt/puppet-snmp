@@ -162,7 +162,7 @@ describe 'snmp' do
 
           it { is_expected.to contain_package('snmpd').with_ensure('absent') }
           it { is_expected.not_to contain_class('snmp::client') }
-          it { is_expected.to contain_file('var-net-snmp').with_ensure('absent') }
+          it { is_expected.to contain_file('var-net-snmp').with(ensure: 'absent', force: true) }
           it { is_expected.to contain_file('snmpd.conf').with_ensure('absent') }
           it { is_expected.to contain_file('snmpd.sysconfig').with_ensure('absent') }
           it { is_expected.to contain_service('snmpd').with_ensure('stopped') }
@@ -641,6 +641,24 @@ describe 'snmp' do
               %r{ExecStart=\nExecStart=/usr/sbin/snmptrapd -LOw -f udp:162 udp6:162},
             )
           }
+        end
+
+        describe 'ensure => absent' do
+          let(:params) { { ensure: 'absent' } }
+
+          it { is_expected.to contain_package('snmpd').with_ensure('purged') }
+          it { is_expected.to contain_package('snmptrapd').with_ensure('purged') }
+          it { is_expected.to contain_file('var-net-snmp').with(ensure: nil, owner: nil, group: nil, mode: nil) }
+          it { is_expected.to contain_systemd__dropin_file('snmpd.conf').with_ensure('absent') }
+          it { is_expected.to contain_systemd__dropin_file('snmptrapd.conf').with_ensure('absent') }
+          it { is_expected.to contain_service('snmpd').with_ensure('stopped') }
+          it { is_expected.to contain_service('snmptrapd').with_ensure('stopped') }
+        end
+
+        describe 'ensure => absent with a custom var_net_snmp' do
+          let(:params) { { ensure: 'absent', var_net_snmp: '/srv/snmp' } }
+
+          it { is_expected.to contain_file('var-net-snmp').with(ensure: 'absent', path: '/srv/snmp', force: true) }
         end
 
         describe 'Debian-snmp as snmp user' do

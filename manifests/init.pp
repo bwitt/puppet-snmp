@@ -370,13 +370,22 @@ class snmp (
       $service_enable_real = $service_enable
     }
   } else {
-    $package_ensure = 'absent'
+    # Purge on Debian to also remove the persistent data and the Debian-snmp user
+    $package_ensure = $facts['os']['family'] ? {
+      'Debian' => 'purged',
+      default  => 'absent',
+    }
     $file_ensure = 'absent'
     $service_ensure_real = 'stopped'
     $service_enable_real = false
     $trap_service_ensure_real = 'stopped'
     $trap_service_enable_real = false
-    $var_net_snmp_ensure = absent
+    # On Debian /var/lib/snmp is shipped by libsnmp-base, which stays installed
+    if $facts['os']['family'] == 'Debian' and $var_net_snmp == '/var/lib/snmp' {
+      $var_net_snmp_ensure = undef
+    } else {
+      $var_net_snmp_ensure = 'absent'
+    }
   }
 
   if $service_ensure == 'running' {
@@ -427,13 +436,20 @@ class snmp (
   }
 
   if $var_net_snmp {
+    $var_net_snmp_attributes = $ensure ? {
+      'present' => {
+        owner => $varnetsnmp_owner,
+        group => $varnetsnmp_group,
+        mode  => $varnetsnmp_perms,
+      },
+      default   => { force => true },
+    }
+
     file { 'var-net-snmp':
       ensure  => $var_net_snmp_ensure,
       path    => $var_net_snmp,
-      owner   => $varnetsnmp_owner,
-      group   => $varnetsnmp_group,
-      mode    => $varnetsnmp_perms,
       require => $manage_snmp_conf_requires,
+      *       => $var_net_snmp_attributes,
     }
   }
 
@@ -498,6 +514,7 @@ class snmp (
   # Debian (as of v9) and Ubuntu (as of v18.04) use systemd
   if ( $facts['os']['family'] == 'Debian' ) {
     systemd::dropin_file { 'snmpd.conf':
+      ensure  => $file_ensure,
       unit    => 'snmpd.service',
       content => epp($template_snmpd_service_dropin),
     } ~> Service['snmpd']
@@ -516,6 +533,7 @@ class snmp (
     }
   } elsif $facts['os']['family'] == 'Debian' and $manage_snmptrapd {
     systemd::dropin_file { 'snmptrapd.conf':
+      ensure  => $file_ensure,
       unit    => 'snmptrapd.service',
       content => epp($template_snmptrapd_service_dropin),
     } ~> Service['snmptrapd']
