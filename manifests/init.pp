@@ -230,7 +230,9 @@
 #   Include the *master* option to enable AgentX registrations.
 #
 # @param agentx_perms
-#   Defines the permissions and ownership of the AgentX Unix Domain socket.
+#   Defines the permissions and ownership of the AgentX Unix Domain socket
+#   using the snmpd.conf syntax `SOCKPERMS [DIRPERMS [USER|UID [GROUP|GID]]]`,
+#   e.g. `0660 0550 root snmp`.
 #
 # @param agentx_ping_interval
 #   This will make the subagent try and reconnect every NUM seconds to the
@@ -330,7 +332,7 @@ class snmp (
   Boolean                    $trap_service_hasrestart      = true,
   Boolean                    $openmanage_enable            = false,
   Boolean                    $master                       = false,
-  Optional[Stdlib::Filemode] $agentx_perms                 = undef,
+  Optional[Pattern[/\A[0-7]{1,4}(\s+[0-7]{1,4}(\s+\S+(\s+\S+)?)?)?\z/]] $agentx_perms = undef,
   Optional[Integer]          $agentx_ping_interval         = undef,
   Optional[String[1]]        $agentx_socket                = undef,
   Integer[0]                 $agentx_timeout               = 1,

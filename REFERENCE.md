@@ -662,9 +662,11 @@ Default value: `false`
 
 ##### <a name="-snmp--agentx_perms"></a>`agentx_perms`
 
-Data type: `Optional[Stdlib::Filemode]`
+Data type: `Optional[Pattern[/\A[0-7]{1,4}(\s+[0-7]{1,4}(\s+\S+(\s+\S+)?)?)?\z/]]`
 
-Defines the permissions and ownership of the AgentX Unix Domain socket.
+Defines the permissions and ownership of the AgentX Unix Domain socket
+using the snmpd.conf syntax `SOCKPERMS [DIRPERMS [USER|UID [GROUP|GID]]]`,
+e.g. `0660 0550 root snmp`.
 
 Default value: `undef`
 
