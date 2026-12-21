@@ -40,10 +40,12 @@ define snmp::snmpv3_user (
   $_authpass = if $authpass =~ Sensitive { $authpass.unwrap } else { $authpass }
   $_privpass = if $privpass =~ Sensitive { $privpass.unwrap } else { $privpass }
 
-  if ($daemon == 'snmptrapd') and ($facts['os']['family'] != 'Debian') {
+  if $daemon == 'snmptrapd' {
     $service_name   = 'snmptrapd'
+    $users          = $facts['snmptrapd_snmpv3_user']
   } else {
     $service_name   = 'snmpd'
+    $users          = $facts['snmpv3_user']
   }
 
   $_cmd = $_privpass ? {
@@ -52,9 +54,9 @@ define snmp::snmpv3_user (
   }
   $cmd = if $_sensitive { Sensitive($_cmd) } else { $_cmd }
 
-  if ($title in $facts['snmpv3_user']) {
+  if ($title in $users) {
     # user details from config are available as fact
-    $usm_user = $facts['snmpv3_user'][$title]
+    $usm_user = $users[$title]
 
     $authhash = snmp::snmpv3_usm_hash($authtype, $usm_user['engine'], $_authpass)
 
@@ -121,6 +123,28 @@ define snmp::snmpv3_user (
       subscribe => Exec["stop-${service_name}"],
       require   => File["${snmp::var_net_snmp}/${service_name}.conf"],
       before    => Service[$service_name],
+    }
+
+    # Unlike snmpd, snmptrapd only replaces the createUser line with the
+    # usmUser entry used by the snmptrapd_snmpv3_user fact when it exits.
+    if ($service_name == 'snmptrapd') and ($snmp::trap_service_ensure == 'running') {
+      unless defined(Exec['persist-snmptrapd']) {
+        $restart_command = $facts['service_provider'] ? {
+          'systemd' => 'systemctl restart snmptrapd',
+          default   => 'service snmptrapd restart',
+        }
+
+        exec { 'persist-snmptrapd':
+          command     => $restart_command,
+          refreshonly => true,
+          user        => 'root',
+          cwd         => '/',
+          path        => '/bin:/sbin:/usr/bin:/usr/sbin',
+          require     => Service['snmptrapd'],
+        }
+      }
+
+      File_line["create-snmpv3-user-${title}"] ~> Exec['persist-snmptrapd']
     }
   }
 

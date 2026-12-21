@@ -30,7 +30,7 @@ describe 'snmp::snmpv3_user' do
         end
       end
 
-      case facts[:osfamily]
+      case facts[:os]['family']
       when 'RedHat'
         describe 'with default settings' do
           let(:title) { 'myDEFAULTuser' }
@@ -284,9 +284,9 @@ describe 'snmp::snmpv3_user' do
               user: 'root',
             ).that_requires(['Package[snmpd]', 'File[var-net-snmp]'])
 
-            is_expected.to contain_file('/var/lib/snmp/snmpd.conf')
+            is_expected.to contain_file('/var/lib/snmp/snmptrapd.conf')
             is_expected.to contain_file_line('create-snmpv3-user-myTRAPuser').with(
-              path: '/var/lib/snmp/snmpd.conf',
+              path: '/var/lib/snmp/snmptrapd.conf',
               line: 'createUser myTRAPuser SHA "myauthpass"',
               match: '^createUser myTRAPuser ',
             ).that_subscribes_to(['Exec[stop-snmptrapd]']).that_comes_before('Service[snmptrapd]')
@@ -422,6 +422,71 @@ describe 'snmp::snmpv3_user' do
               match: '^createUser myTRAPuser ',
             ).that_subscribes_to(['Exec[stop-snmptrapd]']).that_comes_before('Service[snmptrapd]')
           }
+        end
+      end
+
+      describe 'with correct authpass and privpass for an existing snmptrapd user' do
+        let(:title) { 'shauser' }
+        let(:facts) do
+          super().merge(snmpv3_user: {}, snmptrapd_snmpv3_user: { 'shauser' => super()[:snmpv3_user]['shauser'] })
+        end
+
+        let :params do
+          {
+            authpass: 'maplesyrup',
+            privpass: 'maplesyrup',
+            daemon: 'snmptrapd',
+          }
+        end
+
+        it { is_expected.not_to contain_file_line('create-snmpv3-user-shauser') }
+      end
+
+      # Darwin has no snmptrapd service
+      unless facts[:os]['family'] == 'Darwin'
+        describe 'with snmptrapd running' do
+          let(:title) { 'mytrapuser' }
+          let(:pre_condition) { "class { 'snmp': trap_service_ensure => 'running' }" }
+
+          let :params do
+            {
+              authpass: 'myauthpass',
+              daemon: 'snmptrapd',
+            }
+          end
+
+          it {
+            is_expected.to contain_exec('persist-snmptrapd').with(
+              refreshonly: true,
+            ).that_requires('Service[snmptrapd]').that_subscribes_to('File_line[create-snmpv3-user-mytrapuser]')
+          }
+        end
+
+        describe 'with snmptrapd stopped' do
+          let(:title) { 'mytrapuser' }
+
+          let :params do
+            {
+              authpass: 'myauthpass',
+              daemon: 'snmptrapd',
+            }
+          end
+
+          it { is_expected.not_to contain_exec('persist-snmptrapd') }
+        end
+
+        describe 'with an existing snmpd user of the same name for snmptrapd' do
+          let(:title) { 'shauser' }
+
+          let :params do
+            {
+              authpass: 'maplesyrup',
+              privpass: 'maplesyrup',
+              daemon: 'snmptrapd',
+            }
+          end
+
+          it { is_expected.to contain_file_line('create-snmpv3-user-shauser').that_comes_before('Service[snmptrapd]') }
         end
       end
 
