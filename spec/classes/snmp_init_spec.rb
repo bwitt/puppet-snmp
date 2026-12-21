@@ -513,6 +513,18 @@ describe 'snmp' do
           end
         end
 
+        describe 'master => true, agentx_perms with directory permissions and ownership' do
+          let(:params) { { master: true, agentx_perms: '0660 0550 root snmp' } }
+
+          it { is_expected.to contain_file('snmpd.conf').with_content(%r{^agentXPerms 0660 0550 root snmp$}) }
+        end
+
+        describe 'agentx_perms => "u+rw"' do
+          let(:params) { { master: true, agentx_perms: 'u+rw' } }
+
+          it { is_expected.to compile.and_raise_error(%r{agentx_perms}) }
+        end
+
         describe 'master => false, with all agentx options set' do
           let(:params) do
             {
