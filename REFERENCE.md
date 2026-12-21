@@ -147,6 +147,7 @@ Default value: `['udp:127.0.0.1:162', 'udp6:[::1]:162']`
 Data type: `Variant[String[1], Array[String[1]]]`
 
 Read-only (RO) community string or array for agent and snmptrap daemon.
+Set to an empty array to disable it.
 
 Default value: `'public'`
 
@@ -155,6 +156,7 @@ Default value: `'public'`
 Data type: `Variant[String[1], Array[String[1]]]`
 
 Read-only (RO) community string or array for IPv6 agent.
+Set to an empty array to disable it.
 
 Default value: `'public'`
 

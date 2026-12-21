@@ -28,9 +28,11 @@
 #
 # @param ro_community
 #   Read-only (RO) community string or array for agent and snmptrap daemon.
+#   Set to an empty array to disable it.
 #
 # @param ro_community6
 #   Read-only (RO) community string or array for IPv6 agent.
+#   Set to an empty array to disable it.
 #
 # @param rw_community
 #   Read-write (RW) community string or array agent.
