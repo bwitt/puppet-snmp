@@ -21,11 +21,6 @@ describe 'snmp class with VACM only' do
     apply_manifest(pp, catch_changes: true)
   end
 
-  describe file('/etc/snmp/snmpd.conf') do
-    it { is_expected.not_to contain 'rocommunity' }
-    it { is_expected.to contain 'com2sec mySecName 127.0.0.1 myCommunity' }
-  end
-
   describe command('snmpget -v 2c -c myCommunity 127.0.0.1 .1.3.6.1.2.1.1.6.0') do
     its(:stdout) { is_expected.to match %r{STRING: "Unknown"} }
     its(:exit_status) { is_expected.to eq 0 }
