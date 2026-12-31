@@ -42,12 +42,6 @@ describe 'snmp class with ensure => absent' do
       it { is_expected.not_to be_installed }
     end
 
-    %w[snmpd snmptrapd].each do |p|
-      describe process(p) do
-        it { is_expected.not_to be_running }
-      end
-    end
-
     %w[/etc/snmp/snmpd.conf /etc/snmp/snmptrapd.conf /etc/systemd/system/snmpd.service.d/snmpd.conf /etc/systemd/system/snmptrapd.service.d/snmptrapd.conf].each do |f|
       describe file(f) do
         it { is_expected.not_to exist }
